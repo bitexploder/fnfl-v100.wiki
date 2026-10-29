@@ -2,7 +2,7 @@
 
 *FNFL · Qwen3.8-Flash-Next on four V100s. Updated October 29, 2026 · development build after v0.3.0 · measured with vLLM's own `bench serve` method.*
 
-FNFL serves Qwen3.8-Flash-Next on four 32 GB V100s. It decodes faster than every published four-V100 result for this model, for one user and for eight, and it answers short prompts in half the time. Long fresh prompts are the one place we trail, and that work is underway.
+FNFL serves Qwen3.8-Flash-Next on four 32 GB V100s. It decodes faster than every published four-V100 result for this model, for one, four and eight users, and it answers short prompts in half the time. Long fresh prompts are the one place we trail, and that work is underway.
 
 | | FNFL | Best published four-V100 result |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Every system below runs Qwen3.8-Flash-Next on four 32 GB V100s. No two run ident
 | Benchmark | FNFL (2 + 2 V100-32GB over 25G RoCE · Q4 GGUF · MTP draft 2) | 1Cat-vLLM, NVLink (4× V100-SXM2-32GB · NVFP4 · MTP4 · Oct 19) | 1Cat-vLLM, PCIe (4× V100-32GB at 200 W · NVFP4 · MTP4 · Oct 14) | 1Cat-vLLM 1.5.1, NVLink (4× V100-SXM2-32GB · NVFP4 · MTP4) |
 | --- | ---: | ---: | ---: | ---: |
 | **One user, writing** (output tok/s) | **216**¹ | 175-190³ | 161-165³ | 124-135⁵ |
-| **Four users, writing** (total output tok/s) | not yet measured | **332**³ | 274-285³ | 240⁵ |
+| **Four users, writing** (total output tok/s) | **370**¹¹ | 332³ | 274-285³ | 240⁵ |
 | **Eight users, writing** (total output tok/s) | **547**² | 498³ | 395-416³ | 270⁵ |
 | **Short prompt** (time to first token) | **156 ms**⁴ | not published | not published | 340 ms⁵ |
 | **Fresh 2-8K prompt** (prefill tok/s) | ≈5,000 engine, ≈1,190 at the client⁶ | not published | 3,607⁷ | **≈4,200**⁵ |
@@ -76,3 +76,4 @@ FNFL's numbers use vLLM's `bench serve` random dataset and metrics (vLLM `c722f3
 8. FNFL engine logs: a lone 64K read, on development builds after v0.3.0. Four 64K reads at once total 5,700-6,150 tok/s.
 9. 1Cat-vLLM repository, `docs/design/flashnext_mtp4_round12.md` and `benchmarks/benchmark_flashnext_acceptance.py`: 17.40 ms a round × 4.886 tokens a round, over a trimmed steady window. Their eight natural prompts accept about 46-47%.
 10. 1Cat-vLLM PR 393: 64K, NVFP4, TP4, no MTP, PLE on the CPU. Their repo also reports 5,821 tok/s at 8K with the prefix cache off.
+11. vLLM bench, write, four users: 128 in, 2,048 out, 64 prompts, 369.8 total output tok/s, 7.89 ms per token for each user, 58.9% draft acceptance. Long (2,048 in, 2,048 out, four users): 371.0 tok/s, median TTFT 1.14 s.
